@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated_at": "2026-12-28T00:50:25Z",
+ "generated_at": "2026-12-28T00:52:29Z",
  "sources": {
   "kalshi": {
    "ok": true,
@@ -114,7 +114,7 @@
       "kalshi": "https://kalshi.com/markets/kxchimayoradvance"
      },
      "as_of": {
-      "kalshi": "2026-12-28T00:50:25Z"
+      "kalshi": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -230,8 +230,8 @@
       "polymarket": "https://polymarket.com/event/2027-chicago-mayoral-election"
      },
      "as_of": {
-      "kalshi": "2026-12-28T00:50:25Z",
-      "polymarket": "2026-12-28T00:50:25Z"
+      "kalshi": "2026-12-28T00:52:29Z",
+      "polymarket": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -446,8 +446,8 @@
       "polymarket": "https://polymarket.com/event/2027-wisconsin-supreme-court-election-winner"
      },
      "as_of": {
-      "kalshi": "2026-12-28T00:50:25Z",
-      "polymarket": "2026-12-28T00:50:25Z"
+      "kalshi": "2026-12-28T00:52:29Z",
+      "polymarket": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -500,8 +500,8 @@
       "polymarket": "https://polymarket.com/event/kentucky-governor-democratic-primary-winner-2027"
      },
      "as_of": {
-      "kalshi": "2026-12-28T00:50:25Z",
-      "polymarket": "2026-12-28T00:50:25Z"
+      "kalshi": "2026-12-28T00:52:29Z",
+      "polymarket": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -588,17 +588,17 @@
       {
        "name": "Bruiser Martin",
        "kalshi": 0.04,
-       "polymarket": 0.0445
+       "polymarket": 0.044
       },
       {
        "name": "Savannah Maddox",
        "kalshi": 0.035,
-       "polymarket": 0.043
+       "polymarket": 0.0425
       },
       {
        "name": "Thomas Massie",
        "kalshi": 0.035,
-       "polymarket": 0.0425
+       "polymarket": 0.042
       },
       {
        "name": "Kelly Craft",
@@ -636,8 +636,8 @@
       "polymarket": "https://polymarket.com/event/kentucky-governor-republican-primary-winner-2027"
      },
      "as_of": {
-      "kalshi": "2026-12-28T00:50:25Z",
-      "polymarket": "2026-12-28T00:50:25Z"
+      "kalshi": "2026-12-28T00:52:29Z",
+      "polymarket": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -701,8 +701,8 @@
       "polymarket": "https://polymarket.com/event/kentucky-governor-election-winner-2027-20260803161502425"
      },
      "as_of": {
-      "kalshi": "2026-12-28T00:50:25Z",
-      "polymarket": "2026-12-28T00:50:25Z"
+      "kalshi": "2026-12-28T00:52:29Z",
+      "polymarket": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -859,7 +859,7 @@
       "polymarket": "https://polymarket.com/event/2027-mississippi-governor-republican-nominee"
      },
      "as_of": {
-      "polymarket": "2026-12-28T00:50:25Z"
+      "polymarket": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -907,7 +907,7 @@
       {
        "name": "Brandon Presley",
        "kalshi": null,
-       "polymarket": 0.041
+       "polymarket": 0.044
       },
       {
        "name": "De'Keither Stamps",
@@ -917,7 +917,7 @@
       {
        "name": "Andrew Colom",
        "kalshi": null,
-       "polymarket": 0.0205
+       "polymarket": 0.0195
       },
       {
        "name": "Ivana Williams",
@@ -929,7 +929,7 @@
       "polymarket": "https://polymarket.com/event/2027-mississippi-governor-democratic-nominee"
      },
      "as_of": {
-      "polymarket": "2026-12-28T00:50:25Z"
+      "polymarket": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -960,8 +960,8 @@
       "polymarket": "https://polymarket.com/event/2027-mississippi-governor-election-winner"
      },
      "as_of": {
-      "kalshi": "2026-12-28T00:50:25Z",
-      "polymarket": "2026-12-28T00:50:25Z"
+      "kalshi": "2026-12-28T00:52:29Z",
+      "polymarket": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -996,7 +996,7 @@
       {
        "name": "Steve Simon",
        "kalshi": null,
-       "polymarket": 0.057
+       "polymarket": 0.0565
       },
       {
        "name": "Ilhan Omar",
@@ -1004,12 +1004,12 @@
        "polymarket": 0.048
       },
       {
-       "name": "Erin Murphy",
+       "name": "Melvin Carter",
        "kalshi": null,
-       "polymarket": 0.039
+       "polymarket": 0.04
       },
       {
-       "name": "Melvin Carter",
+       "name": "Erin Maye Quade",
        "kalshi": null,
        "polymarket": 0.039
       },
@@ -1024,39 +1024,34 @@
        "polymarket": 0.035
       },
       {
+       "name": "Erin Murphy",
+       "kalshi": null,
+       "polymarket": 0.034
+      },
+      {
        "name": "Jacob Frey",
        "kalshi": null,
        "polymarket": 0.0315
       },
       {
-       "name": "Will Stancil",
-       "kalshi": null,
-       "polymarket": 0.028
-      },
-      {
        "name": "Dean Phillips",
        "kalshi": null,
-       "polymarket": 0.026
+       "polymarket": 0.027
       },
       {
-       "name": "Erin Maye Quade",
+       "name": "Will Stancil",
        "kalshi": null,
-       "polymarket": 0.0245
-      },
-      {
-       "name": "Jen McEwen",
-       "kalshi": null,
-       "polymarket": 0.0235
-      },
-      {
-       "name": "Al Franken",
-       "kalshi": null,
-       "polymarket": 0.018
+       "polymarket": 0.027
       },
       {
        "name": "Trina Swanson",
        "kalshi": null,
        "polymarket": 0.015
+      },
+      {
+       "name": "Jen McEwen",
+       "kalshi": null,
+       "polymarket": 0.0145
       },
       {
        "name": "John Hoffman",
@@ -1069,9 +1064,14 @@
        "polymarket": 0.0105
       },
       {
+       "name": "Al Franken",
+       "kalshi": null,
+       "polymarket": 0.003
+      },
+      {
        "name": "Doug Chapin",
        "kalshi": null,
-       "polymarket": 0.0085
+       "polymarket": 0.0015
       },
       {
        "name": "Rebecca Otto",
@@ -1083,7 +1083,7 @@
       "polymarket": "https://polymarket.com/event/2027-minnesota-senate-democratic-nominee"
      },
      "as_of": {
-      "polymarket": "2026-12-28T00:50:25Z"
+      "polymarket": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -1106,7 +1106,7 @@
       {
        "name": "Adam Schwarze",
        "kalshi": null,
-       "polymarket": 0.18
+       "polymarket": 0.17
       },
       {
        "name": "Tom Emmer",
@@ -1148,7 +1148,7 @@
       "polymarket": "https://polymarket.com/event/2027-minnesota-senate-republican-nominee"
      },
      "as_of": {
-      "polymarket": "2026-12-28T00:50:25Z"
+      "polymarket": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -1178,7 +1178,7 @@
       "polymarket": "https://polymarket.com/event/2027-minnesota-senate-special-election-winner"
      },
      "as_of": {
-      "polymarket": "2026-12-28T00:50:25Z"
+      "polymarket": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -1274,7 +1274,7 @@
       "kalshi": "https://kalshi.com/markets/kxlagovadvance"
      },
      "as_of": {
-      "kalshi": "2026-12-28T00:50:25Z"
+      "kalshi": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
@@ -1305,8 +1305,8 @@
       "polymarket": "https://polymarket.com/event/2027-louisiana-governor-election-winner"
      },
      "as_of": {
-      "kalshi": "2026-12-28T00:50:25Z",
-      "polymarket": "2026-12-28T00:50:25Z"
+      "kalshi": "2026-12-28T00:52:29Z",
+      "polymarket": "2026-12-28T00:52:29Z"
      },
      "stale": {},
      "volume": {
