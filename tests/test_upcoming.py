@@ -125,6 +125,9 @@ def test_merge_sorts_by_price_and_handles_empty_sides():
     # the same person twice on one venue is listed once
     rows = B.merge_outcomes([{"name": "Jo Ko", "price": 0.3}, {"name": "Jo Ko", "price": 0.2}], None)
     assert len(rows) == 1
+    rows = B.merge_outcomes([{"name": "Robert Johnson", "price": 0.3}, {"name": "Robert Johnson III", "price": 0.2}],
+                            [{"name": "Robert Johnson III", "price": 0.25}])
+    assert {r["name"]: r["polymarket"] for r in rows} == {"Robert Johnson": None, "Robert Johnson III": 0.25}
 
 
 # ------------------------------------------------------------------------------- polls -----
@@ -428,3 +431,32 @@ def test_every_configured_race_is_well_formed():
             assert c.get("kind", "win") in ("win", "party", "advance")
             assert c.get("kalshi") or c.get("polymarket")
             assert "—" not in c["label"] and "—" not in r.get("about", "")    # no em-dashes on the site
+
+
+def test_lists_and_names_stay_inside_the_site_mirrors_limits():
+    # the site's pull_upcoming.py refuses more than 120 outcomes, names over 80 characters, 40 poll names
+    kal = [{"name": "Person %d" % i, "price": 0.001 * (i % 7)} for i in range(300)]
+    assert len(B.merge_outcomes(kal, None)) == B.MAX_OUTCOMES
+    ev = {"markets": [_kmkt("A" * 500, 0.4, 0.42, 0.41)]}
+    assert len(B.kalshi_outcomes(ev, "win")[0]["name"]) <= 80
+    rows = [{"candidate": ("Candidate %d " % i) + "x" * 200, "implied_prob": 0.01, "end_date": "11/16/26",
+             "pollster": "P", "poll_id": "p1", "party": ""} for i in range(60)]
+    s = B.summarize_table({"rows": rows}, TODAY)
+    assert len(s["average"]) == B.MAX_POLL_NAMES and len(s["polls"][0]["results"]) == B.MAX_POLL_NAMES
+    assert all(len(a["name"]) <= 80 for a in s["average"])
+
+
+def test_junk_answers_never_crash_the_build():
+    # found by fuzzing (2026-12-27): a venue answering with a list, a number or text instead of an
+    # event stopped the whole build with AttributeError
+    for junk in ([], [1, 2], 0.5, "text", True, {"markets": {"a": 1}}, {"markets": [None, 3, "x"]}):
+        doc, status = B.build(TODAY, NOW, _fetch(kal=lambda t, j=junk: j, poly=lambda s, j=junk: j), races=RACE)
+        assert all(c["outcomes"] == [] for c in doc["races"][0]["contests"])
+        json.loads(B.dumps(doc))
+
+
+def test_market_links_hold_only_safe_characters():
+    # also found by fuzzing: a '~' in a slug made a link the site's mirror refuses
+    assert B.polymarket_url('a~b c/d"e') == "https://polymarket.com/event/a%7Eb%20c%2Fd%22e"
+    assert B.kalshi_url("K~X-27") == "https://kalshi.com/markets/k%7Ex"
+    assert B.kalshi_url("") == "" and B.polymarket_url("") == ""

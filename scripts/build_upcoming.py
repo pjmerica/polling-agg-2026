@@ -171,6 +171,10 @@ STATE_NAMES = {
 STATE_BY_NAME = {v.lower(): k for k, v in STATE_NAMES.items()}
 
 POLL_WINDOW_DAYS = 180
+# The site's mirror refuses a file past these (its scripts/pull_upcoming.py), so stay inside them.
+MAX_OUTCOMES = 100
+MAX_NAME = 80
+MAX_POLL_NAMES = 30
 WIKI_UA = "upcoming-races-builder/1.0 (polling aggregator; python urllib)"
 
 
@@ -250,7 +254,7 @@ def party_of(label: str) -> str | None:
 
 
 def outcome_label(raw: str, kind: str) -> str:
-    raw = re.sub(r"\s+", " ", str(raw or "")).strip()
+    raw = re.sub(r"\s+", " ", str(raw or "")).strip()[:MAX_NAME].strip()
     if kind == "party":
         return party_of(raw) or raw
     if raw.lower() in ("other", "another candidate", "someone else", "field"):
@@ -262,7 +266,7 @@ def outcome_label(raw: str, kind: str) -> str:
 def kalshi_outcomes(event: dict, kind: str) -> list[dict]:
     """[{name, price, volume}] for the active markets of a Kalshi event (v2, nested markets)."""
     out = []
-    for m in (event or {}).get("markets") or []:
+    for m in _markets(event):
         if not isinstance(m, dict) or str(m.get("status") or "").lower() not in ("active", "open"):
             continue
         name = outcome_label(m.get("yes_sub_title") or m.get("subtitle") or m.get("title"), kind)
@@ -276,6 +280,14 @@ def kalshi_outcomes(event: dict, kind: str) -> list[dict]:
             vol = 0.0
         out.append({"name": name, "price": p, "volume": vol})
     return out
+
+
+def _markets(event) -> list:
+    """An event's markets, or [] for anything that is not an event with a list of markets."""
+    if not isinstance(event, dict):
+        return []
+    ms = event.get("markets")
+    return ms if isinstance(ms, list) else []
 
 
 def _json_list(v):
@@ -294,7 +306,7 @@ def polymarket_outcomes(event: dict, kind: str) -> list[dict]:
     """[{name, price, volume}] for the live markets of a Polymarket event. Each market is one
     outcome's Yes/No; placeholders and closed markets are dropped."""
     out = []
-    for m in (event or {}).get("markets") or []:
+    for m in _markets(event):
         if not isinstance(m, dict) or m.get("active") is False or m.get("closed") is True:
             continue
         raw = m.get("groupItemTitle") or m.get("question") or ""
@@ -315,23 +327,29 @@ def polymarket_outcomes(event: dict, kind: str) -> list[dict]:
     return out
 
 
+def _exact(name: str) -> str:
+    return re.sub(r"\s+", " ", str(name or "").strip().lower())
+
+
 def _keys(name: str):
+    """Match keys, strictest first: the name as written, normalised, last name + first initial,
+    last name."""
     n = norm_name(name)
     toks = n.split()
     if not toks:
-        return n, "", ""
-    return n, (toks[-1] + " " + toks[0][0]) if len(toks) > 1 else toks[0], toks[-1]
+        return _exact(name), n, "", ""
+    return _exact(name), n, (toks[-1] + " " + toks[0][0]) if len(toks) > 1 else toks[0], toks[-1]
 
 
 def merge_outcomes(kal: list[dict] | None, poly: list[dict] | None) -> list[dict]:
-    """Line up the same candidate (or party) across venues. Full name first, then last name and
-    first initial, then last name alone, each only when it is unique on both sides (two Johnsons
-    are never merged on 'Johnson')."""
+    """Line up the same candidate (or party) across venues. The name as written first, then the
+    normalised full name, then last name and first initial, then last name alone, each only when it
+    is unique on both sides (two Johnsons are never merged on 'Johnson')."""
     kal = [dict(o) for o in (kal or []) if o.get("name")]
     poly = [dict(o) for o in (poly or []) if o.get("name")]
     rows = [{"name": o["name"], "kalshi": o.get("price"), "polymarket": None} for o in kal]
     used = set()
-    for level in range(3):
+    for level in range(4):
         idx = {}
         for i, r in enumerate(rows):
             if r.get("_matched"):
@@ -353,10 +371,11 @@ def merge_outcomes(kal: list[dict] | None, poly: list[dict] | None) -> list[dict
             rows.append({"name": o["name"], "kalshi": None, "polymarket": o.get("price")})
     for r in rows:
         r.pop("_matched", None)
-    # duplicate names on one venue (two markets for one person): keep the first
+    # the same name twice (two markets for one person): keep the first. Exact names only, case and
+    # spacing aside: "Robert Johnson" and "Robert Johnson III" are two people.
     seen, out = set(), []
     for r in rows:
-        k = norm_name(r["name"]) or r["name"]
+        k = _exact(r["name"])
         if k in seen:
             continue
         seen.add(k)
@@ -366,7 +385,7 @@ def merge_outcomes(kal: list[dict] | None, poly: list[dict] | None) -> list[dict
         vals = [v for v in (r["kalshi"], r["polymarket"]) if v is not None]
         return sum(vals) / len(vals) if vals else -1
     out.sort(key=lambda r: (-best(r), r["name"]))
-    return out
+    return out[:MAX_OUTCOMES]
 
 
 # ------------------------------------------------------------------------------- polls -----
@@ -438,7 +457,7 @@ def summarize_table(table: dict, today: date) -> dict | None:
         return None
     polls = {}
     for r in table.get("rows") or []:
-        name = str(r.get("candidate") or "").strip()
+        name = str(r.get("candidate") or "").strip()[:MAX_NAME].strip()
         if not name or _NOT_A_CANDIDATE.search(name):
             continue
         end = _iso(r.get("end_date"))
@@ -484,6 +503,7 @@ def summarize_table(table: dict, today: date) -> dict | None:
         party = next((p["results"][n]["party"] for p in use if n in p["results"] and p["results"][n]["party"]), "")
         avg.append({"name": n, "party": party, "pct": round(sum(vals) / len(vals), 1), "n": len(vals)})
     avg.sort(key=lambda x: (-x["pct"], x["name"]))
+    avg = avg[:MAX_POLL_NAMES]
     return {
         "stage": table.get("stage") or "general",
         "party": table.get("party") or "",
@@ -492,7 +512,8 @@ def summarize_table(table: dict, today: date) -> dict | None:
         "latest": use[0]["end"],
         "polls": [{**{k: p[k] for k in ("pollster", "end", "partisan", "sample", "population")},
                    "in_average": any(p is u for u in use),
-                   "results": [{"name": n, "pct": v["pct"], "party": v["party"]} for n, v in p["results"].items()]}
+                   "results": [{"name": n, "pct": v["pct"], "party": v["party"]}
+                               for n, v in list(p["results"].items())[:MAX_POLL_NAMES]]}
                   for p in polls[:12]],
     }
 
@@ -609,28 +630,34 @@ def discover_kalshi(config_tickers: set[str], sleep=1.1) -> list[dict]:
     from scrapers import kalshi as K
     found = []
     for s in K.fetch_all_series():
-        title, ticker = s.get("title") or "", s.get("ticker") or ""
+        if not isinstance(s, dict):
+            continue
+        title, ticker = str(s.get("title") or ""), str(s.get("ticker") or "")
         if "special" not in (title + " " + ticker).lower():
             continue
         if not special_seat(title) and not special_seat(ticker):
             continue
         time.sleep(sleep)
         d = K._get("/events", {"series_ticker": ticker, "status": "open", "with_nested_markets": "true", "limit": "50"})
-        for ev in (d.get("events") or []):
-            et = ev.get("event_ticker") or ""
-            if et in config_tickers:
+        evs = d.get("events") if isinstance(d, dict) else None
+        for ev in evs if isinstance(evs, list) else []:
+            if not isinstance(ev, dict):
                 continue
-            seat = special_seat(ev.get("title") or "") or special_seat(title) or special_seat(ticker)
+            et = str(ev.get("event_ticker") or "")
+            if not et or et in config_tickers:
+                continue
+            ev_title = str(ev.get("title") or "")
+            seat = special_seat(ev_title) or special_seat(title) or special_seat(ticker)
             if not seat:
                 continue
-            kind0 = contest_kind(ev.get("title") or title, [])
+            kind0 = contest_kind(ev_title or title, [])
             outs = kalshi_outcomes(ev, kind0)
-            kind = contest_kind(ev.get("title") or title, outs)
+            kind = contest_kind(ev_title or title, outs)
             if kind != kind0:
                 outs = kalshi_outcomes(ev, kind)
             if not any(o["price"] is not None for o in outs):
                 continue
-            found.append({"seat": seat, "venue": "kalshi", "title": ev.get("title") or title, "ref": et,
+            found.append({"seat": seat, "venue": "kalshi", "title": ev_title or title, "ref": et,
                           "series": ticker, "kind": kind, "outcomes": outs,
                           "volume": sum(o["volume"] for o in outs), "date": None})
     return found
@@ -641,18 +668,22 @@ def discover_polymarket(config_slugs: set[str]) -> list[dict]:
     found, seen = [], set()
     for q in ("special election", "special primary", "special house election", "special senate election"):
         d = P._get("/public-search", {"q": q, "events_status": "active", "limit_per_type": "50"})
-        for ev in (d.get("events") or []) if isinstance(d, dict) else []:
-            slug = ev.get("slug") or ""
+        evs = d.get("events") if isinstance(d, dict) else None
+        for ev in evs if isinstance(evs, list) else []:
+            if not isinstance(ev, dict):
+                continue
+            slug = str(ev.get("slug") or "")
             if not slug or slug in seen or slug in config_slugs or ev.get("closed") is True:
                 continue
             seen.add(slug)
-            title = ev.get("title") or ""
+            title = str(ev.get("title") or "")
             if "special" not in (title + " " + slug).lower():
                 continue
             seat = special_seat(title) or special_seat(slug)
             if not seat:
                 continue
-            full = polymarket_event(slug) or ev          # search results can carry partial markets
+            full = polymarket_event(slug)                # search results can carry partial markets
+            full = full if isinstance(full, dict) else ev
             kind0 = contest_kind(title, [])
             outs = polymarket_outcomes(full, kind0)
             kind = contest_kind(title, outs)
@@ -719,13 +750,19 @@ def wiki_html(title: str, tries: int = 4) -> str | None:
 
 
 # ------------------------------------------------------------------------------- build -----
+def _path_part(s: str) -> str:
+    """One URL path segment in letters, digits, '-', '_', '.' and %-escapes only (the site's mirror
+    accepts nothing else in a market link)."""
+    return urllib.parse.quote(str(s or ""), safe="").replace("~", "%7E")
+
+
 def kalshi_url(event_ticker: str) -> str:
-    series = (event_ticker or "").split("-")[0].lower()
-    return f"https://kalshi.com/markets/{urllib.parse.quote(series)}" if series else ""
+    series = str(event_ticker or "").split("-")[0].lower()
+    return f"https://kalshi.com/markets/{_path_part(series)}" if series else ""
 
 
 def polymarket_url(slug: str) -> str:
-    return f"https://polymarket.com/event/{urllib.parse.quote(slug)}" if slug else ""
+    return f"https://polymarket.com/event/{_path_part(slug)}" if slug else ""
 
 
 def wiki_url(title: str) -> str:
@@ -787,6 +824,9 @@ def build_contest(race_id: str, cfg: dict, fetch, tables, today: date, now_iso: 
             continue
         if ev is None:
             continue                                                  # no such market (any more)
+        if not isinstance(ev, dict):                                  # an answer, but not an event
+            print(f"  WARN: {venue} {ref}: unreadable answer ({type(ev).__name__})")
+            continue
         if venue == "polymarket" and ev.get("closed") is True:
             continue
         outs = parse(ev, kind)
