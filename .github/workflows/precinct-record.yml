@@ -2,14 +2,17 @@ name: Precinct record
 
 # Official precinct results and ballot counts for the 2026 general, every 2 hours through the late count
 # (Precinct data 2026/README.md). Only files that changed are saved, each pass as its own asset on the release
-# election-night-2026, so older copies are never overwritten. Stops itself Dec 15.
+# election-night-2026, so older copies are never overwritten. Ended Dec 15 (precinct_record.END).
+# The cron had no end date, so from Dec 15 to 28 each scheduled run idled 4 hours on "past the end of the record";
+# it is commented out (2026-12-28), and a run after END stops at its first pass. For another election, move END in
+# precinct_record.py and in the two date checks below, then uncomment the cron.
 # GitHub starts this repo's scheduled runs hours late or not at all (the 30-minute election-night cron ran about every
 # 8 hours on Nov 4-5), so each job takes a pass every 2 hours for about 5 hours and then dispatches the next job; the
 # cron only restarts the chain if it breaks.
 
 on:
-  schedule:
-    - cron: '23 */2 * * *'
+  # schedule:
+  #   - cron: '23 */2 * * *'
   workflow_dispatch:
     inputs:
       states:
@@ -80,6 +83,8 @@ jobs:
             rm -rf precinct_out
             python "Precinct data 2026/precinct_record.py" --out precinct_out --upload --states "$STATES" || echo "pass $n failed"
             n=$((n + 1))
+            # After the record's END there is nothing left to save: stop instead of sleeping 2 hours a pass.
+            if [ "$(date -u +%s)" -ge "$(date -u -d 2026-12-15T05:00:00Z +%s)" ]; then echo "record ended"; break; fi
             if [ "$CHAIN" != "true" ] || [ $(( $(date -u +%s) - $(cat started) + 7200 )) -gt 18000 ]; then break; fi
             wait=$(( 7200 - ($(date -u +%s) - t0) ))
             if [ "$wait" -gt 0 ]; then sleep "$wait"; fi

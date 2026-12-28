@@ -40,8 +40,8 @@ The election was Nov 3. The forecast is frozen and the count is still being reco
 
 | Workflow | State | What it does |
 |---|---|---|
-| `election-night.yml` "Election night (cloud)" | running to Dec 15 | `Election night simulator/scripts/cloud_night.py`: NYT counts, 435 district files, both venues' books and the projector, every 30 minutes. State on the orphan branch `election-live` (`status.json` shows the last pass); the archive goes to the release `election-night-2026` each hour. Each job dispatches the next; the cron is the backstop, so cancelled scheduled runs are normal. |
-| `precinct-record.yml` "Precinct record" | running to Dec 15 | `Precinct data 2026/`: precinct results and ballot returns for all 50 states, saved when they change, to the same release. |
+| `election-night.yml` "Election night (cloud)" | ended Dec 15 | `Election night simulator/scripts/cloud_night.py`: NYT counts, 435 district files, both venues' books and the projector, every 30 minutes. State on the orphan branch `election-live` (`status.json` shows the last pass); the archive goes to the release `election-night-2026` each hour. Each job dispatches the next; the cron is the backstop, so cancelled scheduled runs are normal. |
+| `precinct-record.yml` "Precinct record" | ended Dec 15; cron off since Dec 28 | `Precinct data 2026/`: precinct results and ballot returns for all 50 states, saved when they change, to the same release. |
 | `market-archive.yml` "Market archive" | manual | Price history for every Kalshi and Polymarket election market. Re-run once after the count with a new label, one venue at a time. Never delete a superseded copy. |
 | `save-6pm-copy.yml` | done (Nov 3) | Made the 6 p.m. Election Day release. |
 | `upcoming-races.yml` "Upcoming races" | daily, 11:17 UTC | `scripts/build_upcoming.py` -> `docs/upcoming.json`: the 2027 races (and any House or Senate special with a market open) with Kalshi and Polymarket odds and the Wikipedia polls. ezdubsanalytics.com's Next Races page mirrors it (section 6). Added 2026-12-27. |
