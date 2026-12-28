@@ -316,6 +316,7 @@ def test_build_happy_path_and_past_contests_drop():
     assert prim["links"] == {"kalshi": "https://kalshi.com/markets/k1", "polymarket": "https://polymarket.com/event/p1"}
     assert prim["volume"] == {"kalshi": 20.0, "polymarket": 1234.5}
     assert prim["polls"] and prim["polls"][0]["average"][0]["name"] == "Ann Ay"
+    assert prim["has_polls"] is True
     gen = cs[1]
     assert [o["name"] for o in gen["outcomes"]] == ["Republican", "Democratic"]
     assert doc["sources"]["kalshi"]["ok"] and status["kalshi"] == {"ok": 2, "failed": 0}   # the past contest is not read
@@ -329,6 +330,7 @@ def test_on_election_day_the_contest_still_shows_and_until_extends_it():
         {"id": "b", "label": "B", "date": "2026-12-01", "until": "2027-01-05", "kalshi": "K1"}]}]
     doc, _ = B.build(TODAY, NOW, _fetch(), races=race)
     assert [c["id"] for c in doc["races"][0]["contests"]] == ["b", "a"]
+    assert doc["races"][0]["contests"][0]["has_polls"] is False
 
 
 def test_a_failed_venue_carries_its_last_prices_and_says_so():

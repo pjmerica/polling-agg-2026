@@ -66,9 +66,9 @@ RACES = [
         "about": "Incumbent Brandon Johnson is running again. If no one wins a majority on Feb. 23, the top two meet in a runoff on April 6.",
         "wiki": "2027 Chicago mayoral election",
         "contests": [
-            {"id": "first-round", "label": "First round: who makes the runoff", "date": "2027-02-23",
+            {"id": "first-round", "label": "First round", "date": "2027-02-23",
              "kind": "advance", "kalshi": "KXCHIMAYORADVANCE-27MAR17"},
-            {"id": "winner", "label": "Next mayor", "date": "2027-02-23", "until": "2027-04-06",
+            {"id": "winner", "label": "Winner", "date": "2027-02-23", "until": "2027-04-06",
              "kind": "win", "kalshi": "KXCHICAGOMAYOR-27", "polymarket": "2027-chicago-mayoral-election",
              "polls": {"stage": "general"}},
         ],
@@ -147,9 +147,9 @@ RACES = [
         "about": "Republican Jeff Landry can seek a second term. Every candidate runs in one primary on Oct. 9; if no one wins a majority, the top two meet on Nov. 20.",
         "wiki": "2027 Louisiana gubernatorial election",
         "contests": [
-            {"id": "primary", "label": "Primary: who makes the runoff", "date": "2027-10-09", "kind": "advance",
+            {"id": "primary", "label": "Primary", "date": "2027-10-09", "kind": "advance",
              "kalshi": "KXLAGOVADVANCE-27OCT09"},
-            {"id": "general", "label": "Next governor", "date": "2027-10-09", "until": "2027-11-20", "kind": "party",
+            {"id": "general", "label": "Winner", "date": "2027-10-09", "until": "2027-11-20", "kind": "party",
              "kalshi": "GOVPARTYLA-27", "polymarket": "2027-louisiana-governor-election-winner",
              "polls": {"stage": "general"}},
         ],
@@ -812,6 +812,7 @@ def build_contest(race_id: str, cfg: dict, fetch, tables, today: date, now_iso: 
         "stale": stale,
         "volume": volume,
         "polls": polls_for(cfg, tables, today),
+        "has_polls": bool(cfg.get("polls")),       # the page says "no polls yet" only where polls belong
     }
 
 
@@ -929,6 +930,7 @@ def group_specials(found: list[dict], today: date, now_iso: str) -> list[dict]:
                 "volume": {**({"kalshi": round(k["volume"], 2)} if k else {}),
                            **({"polymarket": round(p["volume"], 2)} if p else {})},
                 "polls": [],
+                "has_polls": False,
                 "market_titles": [x["title"][:160] for x in (k, p) if x],
             }
             if _live(c, today):
