@@ -1,0 +1,66 @@
+name: Upcoming races
+
+# docs/upcoming.json: the next races on the calendar with Kalshi and Polymarket odds and the
+# Wikipedia polls (scripts/build_upcoming.py). ezdubsanalytics.com's Next Races page mirrors it
+# twice a day. Added 2026-12-27.
+#
+# Once a day is enough: these markets move slowly a year out. The site's mirror runs at 15:40 and
+# 21:40 UTC, so a run that GitHub starts hours late is still picked up the same day.
+
+on:
+  schedule:
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: upcoming-races
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - run: pip install -r requirements.txt pytest
+
+      - name: Tests
+        run: python -m pytest tests/test_upcoming.py -q
+
+      # Exits 1 without writing when neither Kalshi nor Polymarket answers, so the last good file
+      # stays published and the run shows red.
+      - name: Build docs/upcoming.json
+        run: python -u scripts/build_upcoming.py
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/upcoming.json
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git commit -m "data refresh: upcoming races $(date -u +%Y-%m-%dT%H:%MZ)"
+          # The file is generated: on a conflict take either side to finish the rebase, then build
+          # it again from source (the same rule as refresh.yml).
+          for i in 1 2 3; do
+            if git push; then exit 0; fi
+            echo "Push rejected, rebasing (attempt $i)"
+            if ! git pull --rebase origin master; then
+              git checkout --theirs docs/upcoming.json 2>/dev/null || true
+              git add docs/upcoming.json
+              GIT_EDITOR=true git rebase --continue || git rebase --abort
+              python -u scripts/build_upcoming.py && git add docs/upcoming.json
+              git diff --cached --quiet || git commit -m "data refresh: upcoming races (rebuilt after rebase)"
+            fi
+          done
+          exit 1

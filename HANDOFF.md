@@ -44,6 +44,7 @@ The election was Nov 3. The forecast is frozen and the count is still being reco
 | `precinct-record.yml` "Precinct record" | running to Dec 15 | `Precinct data 2026/`: precinct results and ballot returns for all 50 states, saved when they change, to the same release. |
 | `market-archive.yml` "Market archive" | manual | Price history for every Kalshi and Polymarket election market. Re-run once after the count with a new label, one venue at a time. Never delete a superseded copy. |
 | `save-6pm-copy.yml` | done (Nov 3) | Made the 6 p.m. Election Day release. |
+| `upcoming-races.yml` "Upcoming races" | daily, 11:17 UTC | `scripts/build_upcoming.py` -> `docs/upcoming.json`: the 2027 races (and any House or Senate special with a market open) with Kalshi and Polymarket odds and the Wikipedia polls. ezdubsanalytics.com's Next Races page mirrors it (section 6). Added 2026-12-27. |
 | `refresh.yml` "Daily refresh" | **off** | Full pipeline (`run_all.py`): polls, markets, arb scan. Was 00:00 and 12:00 UTC. |
 | `market-refresh.yml` "Market refresh" | **off** | Markets and arb scan only. Was :41 on odd hours. |
 | `model-refresh.yml` "Model refresh" | **off** | Clones the model repo, re-predicts, rebuilds the forecast. Ran after each Daily refresh. |
@@ -90,7 +91,8 @@ House race) and `pjmerica/mississippi-night-2026`.
 | `election-night-replay.html` | The 2024 replay | `replay_2024.py --publish` |
 | `election-night-live.html` | A delayed public copy, last updated Oct 30 | by hand |
 
-`map.html` and `predictions.html` are mirrored on ezdubsanalytics.com (section 6).
+`map.html` and `predictions.html` are mirrored on ezdubsanalytics.com (section 6), and so is the
+data file `docs/upcoming.json` (no page of its own here).
 
 ### Rules
 
@@ -462,6 +464,16 @@ worth keeping in mind when editing these two pages:
 If something it relies on changes, that site page is not rebuilt (its last good
 version stays live, the data keeps updating) and the site's workflow goes red.
 Nothing here breaks.
+
+**Next Races (2026-12-27).** The site's `/dashboards/politics-upcoming/` page is
+built there, by hand, and reads this repo's published `upcoming.json` (its
+`scripts/pull_upcoming.py`, twice a day). The races are the `RACES` list in
+`scripts/build_upcoming.py`: add a race there (its Kalshi event ticker, its
+Polymarket slug, its Wikipedia page, each contest's date) and it appears on the
+site the next day. House and Senate specials appear by themselves once a market
+opens. The site's check refuses a file that is not schema 1, has a price
+outside 0 to 1, or links anywhere but kalshi.com, polymarket.com and
+en.wikipedia.org; keep the shape, or bump `SCHEMA` and change the site with it.
 
 ---
 
